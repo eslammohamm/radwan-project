@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>محمد – مدير المهام اليومية</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#EEF3F1;--surface:#fff;--ink:#16302B;--muted:#6B8680;--line:#D5E0DC;--accent:#0F766E;--on-accent:#fff;--done:#9DB3AD;--danger:#B42318;--hi:#B42318;--mid:#B7791F;--lo:#0F766E;--radius:12px}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0F1B19;--surface:#162825;--ink:#E6F1EE;--muted:#8FAAA4;--line:#26403B;--accent:#2DD4BF;--on-accent:#0F1B19;--done:#4F6B65;--danger:#F97066;--hi:#F97066;--mid:#F5B544;--lo:#2DD4BF}}
+:root[data-theme=dark]{--bg:#0F1B19;--surface:#162825;--ink:#E6F1EE;--muted:#8FAAA4;--line:#26403B;--accent:#2DD4BF;--on-accent:#0F1B19;--done:#4F6B65;--danger:#F97066;--hi:#F97066;--mid:#F5B544;--lo:#2DD4BF}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Cairo,Tahoma,Arial,sans-serif;line-height:1.6}
+.wrap{max-width:680px;margin:0 auto;padding:20px 16px 80px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:16px}
+h1{margin:0;font-size:2.2rem;font-weight:800;color:var(--accent)}
+.tools{display:flex;gap:6px;flex-wrap:wrap}
+.btn{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:5px 12px;font-size:.88rem}
+.btn:hover{border-color:var(--accent)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);padding:14px 16px;margin-bottom:14px}
+.daynav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.daynav strong{font-size:1.05rem;text-align:center;flex:1}
+.stats{display:grid;grid-template-columns:1fr auto;gap:16px;align-items:end}
+.bar{height:10px;background:var(--line);border-radius:99px;overflow:hidden;margin-top:8px}
+.bar span{display:block;height:100%;width:0;background:var(--accent);transition:width .3s}
+.week{display:flex;gap:5px;align-items:flex-end;height:44px}
+.week i{width:12px;border-radius:4px 4px 0 0;background:var(--line);display:block;min-height:4px}
+.week i.on{background:var(--accent)}
+.week i.sel{outline:2px solid var(--ink);outline-offset:1px}
+form{display:grid;grid-template-columns:1fr 1fr 1fr 1fr;gap:8px}
+form input,form select{padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg)}
+#text{grid-column:1/-1}
+.add{grid-column:1/-1;background:var(--accent);color:var(--on-accent);border:0;border-radius:10px;padding:10px;font-weight:700}
+.row{display:flex;gap:8px;align-items:center;margin-bottom:12px;flex-wrap:wrap}
+.row input[type=search]{flex:1 1 160px;padding:8px 12px;border:1px solid var(--line);border-radius:99px;background:var(--surface)}
+.chip{background:transparent;border:1px solid var(--line);color:var(--muted);border-radius:99px;padding:3px 14px;font-size:.88rem}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+ul{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+li{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--line);border-inline-start:5px solid var(--lo);border-radius:var(--radius);padding:10px 14px}
+li[data-p=high]{border-inline-start-color:var(--hi)}
+li[data-p=mid]{border-inline-start-color:var(--mid)}
+li input[type=checkbox]{width:22px;height:22px;accent-color:var(--accent);flex:none}
+.body{flex:1;min-width:0}
+.txt{word-break:break-word;cursor:text}
+.done .txt{text-decoration:line-through;color:var(--done)}
+.meta{font-size:.78rem;color:var(--muted);display:flex;gap:10px}
+.edit{width:100%;padding:4px 8px;border:1px solid var(--accent);border-radius:8px;background:var(--bg)}
+.ic{background:none;border:0;border-radius:8px;padding:2px 8px;color:var(--muted);font-size:1.1rem}
+.ic.del:hover{color:var(--danger)}
+.empty{text-align:center;color:var(--muted);padding:28px 0}
+.toast{position:fixed;inset-inline:0;bottom:20px;margin:auto;width:max-content;max-width:92%;background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:12px;display:none;gap:14px;align-items:center}
+.toast.show{display:flex}
+.toast button{background:none;border:0;color:var(--accent);font-weight:700;text-decoration:underline}
+@media(max-width:480px){form{grid-template-columns:1fr 1fr}.stats{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <h1>محمد</h1>
+    <div class="tools">
+      <button class="btn" id="export" type="button">تصدير</button>
+      <button class="btn" id="import" type="button">استيراد</button>
+      <button class="btn" id="theme" type="button">الوضع الليلي</button>
+      <input type="file" id="file" accept="application/json" hidden>
+    </div>
+  </header>
+
+  <section class="card daynav" aria-label="التنقل بين الأيام">
+    <button class="btn" id="next" type="button" aria-label="اليوم التالي">›</button>
+    <strong id="dayLabel"></strong>
+    <button class="btn" id="today" type="button">اليوم</button>
+    <button class="btn" id="prev" type="button" aria-label="اليوم السابق">‹</button>
+  </section>
+
+  <section class="card stats" aria-live="polite">
+    <div>
+      <div><strong id="count">0 / 0</strong> <span style="color:var(--muted)" id="pct"></span></div>
+      <div class="bar"><span id="fill"></span></div>
+    </div>
+    <div class="week" id="week" aria-label="إنجاز آخر 7 أيام"></div>
+  </section>
+
+  <form id="form" class="card">
+    <input id="text" type="text" placeholder="اكتب مهمة جديدة..." aria-label="المهمة" maxlength="140" required>
+    <select id="prio" aria-label="الأولوية"><option value="high">أولوية عالية</option><option value="mid" selected>متوسطة</option><option value="low">منخفضة</option></select>
+    <select id="cat" aria-label="التصنيف"><option>شخصي</option><option>عمل</option><option>دراسة</option><option>صحة</option></select>
+    <input id="time" type="time" aria-label="الوقت">
+    <button class="btn" id="carry" type="button" title="نقل مهام الأمس غير المنجزة">ترحيل من الأمس</button>
+    <button class="add" type="submit">إضافة المهمة</button>
+  </form>
+
+  <div class="row">
+    <input type="search" id="q" placeholder="بحث..." aria-label="بحث">
+    <button class="chip" data-f="all" aria-pressed="true">الكل</button>
+    <button class="chip" data-f="open" aria-pressed="false">المتبقي</button>
+    <button class="chip" data-f="done" aria-pressed="false">المنجز</button>
+  </div>
+
+  <ul id="list"></ul>
+</div>
+<div class="toast" id="toast" role="status"><span id="msg"></span><button id="undo" type="button">تراجع</button></div>
+
+<script>
+'use strict';
+/* ---------- Storage ---------- */
+const Store = {
+  KEY: 'radwan_pro_v1',
+  read(){ try{ const d = JSON.parse(localStorage.getItem(this.KEY)); return Array.isArray(d) ? d : []; }catch{ return []; } },
+  write(d){ try{ localStorage.setItem(this.KEY, JSON.stringify(d)); }catch{} }
+};
+
+/* ---------- Date helpers ---------- */
+const iso = d => { const z = new Date(d.getTime() - d.getTimezoneOffset()*6e4); return z.toISOString().slice(0,10); };
+const shift = (s, n) => { const d = new Date(s + 'T12:00:00'); d.setDate(d.getDate() + n); return iso(d); };
+const todayStr = () => iso(new Date());
+const label = s => new Date(s + 'T12:00:00').toLocaleDateString('ar-EG', {weekday:'long', day:'numeric', month:'long'});
+
+/* ---------- State ---------- */
+const state = { tasks: Store.read(), date: todayStr(), filter: 'all', query: '', editing: null, lastDeleted: null };
+const PR = { high: 0, mid: 1, low: 2 };
+const $ = id => document.getElementById(id);
+const commit = () => { Store.write(state.tasks); render(); };
+const uid = () => Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+
+/* ---------- Actions ---------- */
+const Actions = {
+  add(t){ state.tasks.push({ id: uid(), done: false, date: state.date, ...t }); commit(); },
+  toggle(id){ const t = find(id); if(t){ t.done = !t.done; commit(); } },
+  rename(id, text){ const t = find(id); if(t && text.trim()){ t.text = text.trim(); } state.editing = null; commit(); },
+  remove(id){
+    const i = state.tasks.findIndex(t => t.id === id); if(i < 0) return;
+    state.lastDeleted = { task: state.tasks[i], index: i };
+    state.tasks.splice(i, 1); commit(); toast('تم حذف المهمة');
+  },
+  undo(){
+    const l = state.lastDeleted; if(!l) return;
+    state.tasks.splice(l.index, 0, l.task); state.lastDeleted = null; hideToast(); commit();
+  },
+  carry(){
+    const prev = shift(state.date, -1);
+    const have = new Set(dayTasks(state.date).map(t => t.text));
+    const moved = state.tasks.filter(t => t.date === prev && !t.done && !have.has(t.text));
+    moved.forEach(t => state.tasks.push({ ...t, id: uid(), date: state.date }));
+    commit(); toast(moved.length ? `تم ترحيل ${moved.length} مهمة` : 'مفيش مهام غير منجزة للترحيل');
+  }
+};
+const find = id => state.tasks.find(t => t.id === id);
+const dayTasks = d => state.tasks.filter(t => t.date === d);
+
+/* ---------- Toast ---------- */
+let toastTimer;
+function toast(m){ $('msg').textContent = m; $('undo').style.display = state.lastDeleted ? '' : 'none'; $('toast').classList.add('show'); clearTimeout(toastTimer); toastTimer = setTimeout(hideToast, 5000); }
+function hideToast(){ $('toast').classList.remove('show'); state.lastDeleted = null; }
+
+/* ---------- Render ---------- */
+function visible(){
+  const q = state.query.trim().toLowerCase();
+  return dayTasks(state.date)
+    .filter(t => state.filter === 'all' || (state.filter === 'done') === t.done)
+    .filter(t => !q || t.text.toLowerCase().includes(q) || t.cat.includes(q))
+    .sort((a, b) => a.done - b.done || PR[a.prio] - PR[b.prio] || (a.time || '99').localeCompare(b.time || '99'));
+}
+
+function renderItem(t){
+  const li = document.createElement('li');
+  li.dataset.p = t.prio; if(t.done) li.className = 'done';
+
+  const cb = document.createElement('input');
+  cb.type = 'checkbox'; cb.checked = t.done; cb.setAttribute('aria-label', 'تم');
+  cb.onchange = () => Actions.toggle(t.id);
+
+  const body = document.createElement('div'); body.className = 'body';
+  if(state.editing === t.id){
+    const inp = document.createElement('input'); inp.className = 'edit'; inp.value = t.text; inp.maxLength = 140;
+    inp.onkeydown = e => { if(e.key === 'Enter') Actions.rename(t.id, inp.value); if(e.key === 'Escape'){ state.editing = null; render(); } };
+    inp.onblur = () => Actions.rename(t.id, inp.value);
+    body.append(inp); setTimeout(() => inp.focus(), 0);
+  } else {
+    const txt = document.createElement('div'); txt.className = 'txt'; txt.textContent = t.text;
+    txt.ondblclick = () => { state.editing = t.id; render(); };
+    const meta = document.createElement('div'); meta.className = 'meta';
+    meta.textContent = [t.cat, t.time].filter(Boolean).join(' • ');
+    body.append(txt, meta);
+  }
+
+  const ed = document.createElement('button'); ed.className = 'ic'; ed.textContent = '✎'; ed.setAttribute('aria-label', 'تعديل');
+  ed.onclick = () => { state.editing = t.id; render(); };
+  const del = document.createElement('button'); del.className = 'ic del'; del.textContent = '×'; del.setAttribute('aria-label', 'حذف');
+  del.onclick = () => Actions.remove(t.id);
+
+  li.append(cb, body, ed, del);
+  return li;
+}
+
+function renderWeek(){
+  const w = $('week'); w.replaceChildren();
+  for(let i = 6; i >= 0; i--){
+    const d = shift(todayStr(), -i), all = dayTasks(d), done = all.filter(t => t.done).length;
+    const b = document.createElement('i');
+    b.style.height = (all.length ? 4 + done / all.length * 40 : 4) + 'px';
+    if(done) b.className = 'on'; if(d === state.date) b.classList.add('sel');
+    b.title = label(d) + ': ' + done + '/' + all.length;
+    w.append(b);
+  }
+}
+
+function render(){
+  $('dayLabel').textContent = (state.date === todayStr() ? 'اليوم – ' : '') + label(state.date);
+  const all = dayTasks(state.date), done = all.filter(t => t.done).length;
+  $('count').textContent = `${done} / ${all.length}`;
+  const p = all.length ? Math.round(done / all.length * 100) : 0;
+  $('pct').textContent = all.length ? `(${p}%)` : '';
+  $('fill').style.width = p + '%';
+  renderWeek();
+
+  const list = $('list'), items = visible(); list.replaceChildren();
+  if(!items.length){
+    const e = document.createElement('li'); e.className = 'empty'; e.style.display = 'block';
+    e.textContent = all.length ? 'مفيش نتائج مطابقة.' : 'اليوم فاضي. أضف أول مهمة.';
+    list.append(e);
+  } else items.forEach(t => list.append(renderItem(t)));
+}
+
+/* ---------- Events ---------- */
+$('form').onsubmit = e => {
+  e.preventDefault();
+  const text = $('text').value.trim(); if(!text) return;
+  Actions.add({ text, prio: $('prio').value, cat: $('cat').value, time: $('time').value });
+  $('text').value = ''; $('time').value = ''; $('text').focus();
+};
+$('prev').onclick = () => { state.date = shift(state.date, -1); render(); };
+$('next').onclick = () => { state.date = shift(state.date, 1); render(); };
+$('today').onclick = () => { state.date = todayStr(); render(); };
+$('carry').onclick = Actions.carry;
+$('undo').onclick = Actions.undo;
+$('q').oninput = e => { state.query = e.target.value; render(); };
+document.querySelectorAll('.chip').forEach(c => c.onclick = () => {
+  state.filter = c.dataset.f;
+  document.querySelectorAll('.chip').forEach(x => x.setAttribute('aria-pressed', x === c));
+  render();
+});
+document.addEventListener('keydown', e => {
+  if(e.key === '/' && !/INPUT|SELECT/.test(document.activeElement.tagName)){ e.preventDefault(); $('text').focus(); }
+});
+
+/* ---------- Export / Import ---------- */
+$('export').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(state.tasks, null, 2)], { type: 'application/json' }));
+  a.download = `radwan-${todayStr()}.json`; a.click(); URL.revokeObjectURL(a.href);
+};
+$('import').onclick = () => $('file').click();
+$('file').onchange = async e => {
+  const f = e.target.files[0]; if(!f) return;
+  try{
+    const data = JSON.parse(await f.text());
+    if(!Array.isArray(data)) throw 0;
+    const ids = new Set(state.tasks.map(t => t.id));
+    const ok = data.filter(t => t && typeof t.text === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(t.date) && !ids.has(t.id))
+      .map(t => ({ id: t.id || uid(), text: t.text.slice(0, 140), prio: PR[t.prio] !== undefined ? t.prio : 'mid', cat: String(t.cat || 'شخصي'), time: t.time || '', done: !!t.done, date: t.date }));
+    state.tasks.push(...ok); commit(); toast(`تم استيراد ${ok.length} مهمة`);
+  }catch{ toast('الملف غير صالح'); }
+  e.target.value = '';
+};
+
+/* ---------- Theme ---------- */
+function setTheme(t){ document.documentElement.dataset.theme = t; $('theme').textContent = t === 'dark' ? 'الوضع النهاري' : 'الوضع الليلي'; try{ localStorage.setItem('radwan_theme', t); }catch{} }
+$('theme').onclick = () => {
+  const dark = document.documentElement.dataset.theme === 'dark' || (!document.documentElement.dataset.theme && matchMedia('(prefers-color-scheme: dark)').matches);
+  setTheme(dark ? 'light' : 'dark');
+};
+try{ const t = localStorage.getItem('radwan_theme'); if(t) setTheme(t); }catch{}
+
+render();
+</script>
+</body>
+</html>
